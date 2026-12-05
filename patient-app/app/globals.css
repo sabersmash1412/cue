@@ -1531,3 +1531,125 @@ h1 {
     padding-top: 28px;
   }
 }
+
+.coach-bar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.coach-bar-copy {
+  flex: 1 1 220px;
+}
+
+.coach-bar-actions,
+.coach-card-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.coach-card,
+.clinician-report-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.coach-card-header {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.coach-card-body,
+.clinician-report-body {
+  display: grid;
+  gap: 12px;
+}
+
+.coach-feedback {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.coach-encouragement {
+  color: var(--teal-dark);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.coach-detail {
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+}
+
+.coach-detail span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.coach-detail strong,
+.coach-detail p {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.risk-badge,
+.agent-badge {
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  text-transform: uppercase;
+}
+
+.risk-badge.risk-low {
+  background: rgba(20, 127, 112, 0.14);
+  color: var(--teal-dark);
+}
+
+.risk-badge.risk-moderate {
+  background: rgba(216, 168, 67, 0.2);
+  color: #7c580c;
+}
+
+.risk-badge.risk-high {
+  background: rgba(200, 100, 81, 0.16);
+  color: #963b2b;
+}
+
+.agent-badge {
+  background: rgba(52, 78, 125, 0.12);
+  color: var(--blue);
+}
+
+.report-trend-list {
+  display: grid;
+  font-size: 13px;
+  gap: 4px;
+  line-height: 1.45;
+  margin: 0;
+  padding-left: 18px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}

@@ -1,12 +1,49 @@
 "use client";
 
-import { ChartNoAxesColumnIncreasing } from "lucide-react";
+import { ChartNoAxesColumnIncreasing, FileText, Loader2 } from "lucide-react";
+import { useState } from "react";
 import { DailySession } from "@/src/lib/storage";
 import { FauMetric } from "@/src/lib/facs";
+
+type ClinicianReport = {
+  estimatedGrade: string;
+  sunnybrookNote: string;
+  auTrends: string[] | string;
+  clinicalSummary: string;
+  nextWeekPlan: string;
+  generatedBy: string;
+};
 
 export function TrendsView({ sessions }: { sessions: DailySession[] }) {
   const points = sessions.slice(0, 14).reverse();
   const fauTrends = buildFauTrends(points);
+  const [report, setReport] = useState<ClinicianReport | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
+
+  async function generateReport() {
+    setIsGenerating(true);
+    setReportError(null);
+
+    try {
+      const response = await fetch("/api/diary-report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessions })
+      });
+
+      if (!response.ok) {
+        throw new Error("Could not generate clinician report.");
+      }
+
+      const data = (await response.json()) as ClinicianReport;
+      setReport(data);
+    } catch (error) {
+      setReportError(error instanceof Error ? error.message : "Report generation failed.");
+    } finally {
+      setIsGenerating(false);
+    }
+  }
 
   return (
     <section className="view-stack">
@@ -72,6 +109,73 @@ export function TrendsView({ sessions }: { sessions: DailySession[] }) {
           <Summary label="7 day avg" value={averageScore(sessions.slice(0, 7))} />
           <Summary label="Best" value={bestScore(sessions)} />
         </div>
+      </section>
+
+      <section className="section-block clinician-report-panel">
+        <div className="coach-card-header">
+          <div>
+            <div className="section-label">Asymmetry Diary Clinician Report (Managed Agent)</div>
+          </div>
+          {report && <span className="agent-badge">{report.generatedBy}</span>}
+        </div>
+
+        <p className="soft-copy">
+          Synthesize your saved FACS check-ins into a structured House-Brackmann and Sunnybrook clinical summary.
+        </p>
+
+        <div className="action-row">
+          <button
+            className="button primary full"
+            disabled={isGenerating || sessions.length === 0}
+            type="button"
+            onClick={() => void generateReport()}
+          >
+            {isGenerating ? <Loader2 size={15} className="spin" /> : <FileText size={15} />}
+            {isGenerating ? "Generating Clinician Report..." : "Generate Clinician Report"}
+          </button>
+        </div>
+
+        {sessions.length === 0 && (
+          <p className="helper-copy">Save at least one check-in to generate a clinician report.</p>
+        )}
+
+        {reportError && <p className="soft-copy">{reportError}</p>}
+
+        {report && (
+          <div className="clinician-report-body">
+            <div className="insight-grid">
+              <Summary label="Estimated grade (HB)" value={report.estimatedGrade} />
+            </div>
+
+            <div className="coach-detail">
+              <span>Sunnybrook note</span>
+              <p>{report.sunnybrookNote}</p>
+            </div>
+
+            <div className="coach-detail">
+              <span>AU trends</span>
+              {Array.isArray(report.auTrends) ? (
+                <ul className="report-trend-list">
+                  {report.auTrends.map((item, idx) => (
+                    <li key={idx}>{typeof item === "string" ? item : JSON.stringify(item)}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p>{String(report.auTrends)}</p>
+              )}
+            </div>
+
+            <div className="coach-detail">
+              <span>Clinical summary</span>
+              <p>{report.clinicalSummary}</p>
+            </div>
+
+            <div className="coach-detail">
+              <span>Next week plan</span>
+              <strong>{report.nextWeekPlan}</strong>
+            </div>
+          </div>
+        )}
       </section>
     </section>
   );

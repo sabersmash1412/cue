@@ -216,6 +216,64 @@ export function getRelevantLandmarkIndexes() {
   ]);
 }
 
+const LEFT_EYE_VERTICAL = { upper: 159, lower: 145, outer: 33, inner: 133 };
+const RIGHT_EYE_VERTICAL = { upper: 386, lower: 374, outer: 263, inner: 362 };
+
+export type EyeClosureBalance = {
+  au: "AU43";
+  leftRatio: number;
+  rightRatio: number;
+  balance: number;
+  symmetryScore: number;
+  synkinesisRatio: number;
+  affectedSide: FauMetric["affectedSide"];
+};
+
+/**
+ * Computes AU43 eye-closure aspect ratio balance and synkinesis asymmetry
+ * from MediaPipe 468-point facial landmarks.
+ */
+export function computeEyeClosureBalance(
+  landmarks: Landmark[],
+  pose?: HeadPoseInput | null
+): EyeClosureBalance {
+  const normalized = pose ? normalizeLandmarksForPose(landmarks, pose) : landmarks;
+  const leftRatio = getEyeAspectRatio(normalized, LEFT_EYE_VERTICAL);
+  const rightRatio = getEyeAspectRatio(normalized, RIGHT_EYE_VERTICAL);
+
+  // Positive balance => right eye more open (or left eye narrower / synkinetic closure)
+  const balance = (rightRatio - leftRatio) * 100;
+  const maxOpen = Math.max(leftRatio, rightRatio, 0.001);
+  const synkinesisRatio = clamp(Math.abs(leftRatio - rightRatio) / maxOpen, 0, 1);
+  const symmetryScore = Math.round((1 - synkinesisRatio) * 100);
+
+  return {
+    au: "AU43",
+    leftRatio,
+    rightRatio,
+    balance,
+    symmetryScore,
+    synkinesisRatio,
+    affectedSide: getAffectedSide(balance)
+  };
+}
+
+function getEyeAspectRatio(
+  landmarks: Landmark[],
+  eye: { upper: number; lower: number; outer: number; inner: number }
+) {
+  const upper = landmarks[eye.upper];
+  const lower = landmarks[eye.lower];
+  const outer = landmarks[eye.outer];
+  const inner = landmarks[eye.inner];
+  if (!upper || !lower || !outer || !inner) {
+    return 0;
+  }
+  const vertical = distance(upper, lower);
+  const horizontal = Math.max(distance(outer, inner), 1e-5);
+  return vertical / horizontal;
+}
+
 function computeRawBalance(definition: FauDefinition, landmarks: Landmark[]) {
   switch (definition.id) {
     case "inner_brow_raiser": {

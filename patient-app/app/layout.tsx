@@ -2,12 +2,12 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Symmetra Patient",
+  title: "Cue Patient",
   description: "Daily face symmetry progress tracking",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "Symmetra",
+    title: "Cue",
     statusBarStyle: "default"
   }
 };

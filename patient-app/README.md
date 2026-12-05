@@ -1,4 +1,4 @@
-# Symmetra Patient App
+# Cue Patient App
 
 Mobile-first PWA for patient daily face symmetry progress tracking. This app is separate from `../web` and stores daily check-ins locally first, then syncs to Supabase when configured.
 

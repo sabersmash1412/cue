@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { generateCoachTts, type CoachTtsRequest } from "@/src/lib/symmetra-gemini";
+import { generateCoachTts, type CoachTtsRequest } from "@/src/lib/cue-gemini";
 
 export async function POST(request: NextRequest) {
   try {

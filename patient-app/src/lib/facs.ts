@@ -1,4 +1,4 @@
-export const ALGORITHM_VERSION = "symmetra-fau-v3-pose-gated-robust";
+export const ALGORITHM_VERSION = "cue-fau-v3-pose-gated-robust";
 
 export type Landmark = {
   x: number;

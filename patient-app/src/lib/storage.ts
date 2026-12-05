@@ -27,7 +27,7 @@ export type StoredVideo = {
   createdAt: string;
 };
 
-const DB_NAME = "symmetra-patient";
+const DB_NAME = "cue-patient";
 const DB_VERSION = 1;
 const SESSION_STORE = "dailySessions";
 const VIDEO_STORE = "videos";

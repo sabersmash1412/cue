@@ -9,7 +9,7 @@ export function InstallHelp({ onDone }: { onDone: () => void }) {
         <div className="app-mark small">
           <Smartphone size={22} />
         </div>
-        <h1>Download Symmetra to your phone</h1>
+        <h1>Download Cue to your phone</h1>
         <p className="soft-copy">Deploy this app to an HTTPS URL, then install it from your phone browser.</p>
 
         <div className="install-steps">

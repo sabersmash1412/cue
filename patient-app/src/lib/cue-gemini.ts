@@ -185,7 +185,7 @@ export async function generateCoachTts({ text, style }: CoachTtsRequest): Promis
 
     return { audioBase64: null, mimeType: null, usedFallback: true };
   } catch (error) {
-    console.warn("[symmetra-gemini] coach-tts fallback:", error);
+    console.warn("[cue-gemini] coach-tts fallback:", error);
     return { audioBase64: null, mimeType: null, usedFallback: true };
   }
 }
@@ -235,7 +235,7 @@ export async function analyzeSessionWithGemini(input: AnalyzeSessionRequest): Pr
   }
 
   const prompt = [
-    "You are Symmetra, a clinical neuromuscular facial rehabilitation coach specializing in Bell's palsy and synkinesis prevention.",
+    "You are Cue, a clinical neuromuscular facial rehabilitation coach specializing in Bell's palsy and synkinesis prevention.",
     "Analyze the patient's current exercise metrics (and attached webcam frame if provided) and respond ONLY with a valid JSON object with exact keys:",
     '- "feedback": concise 1-2 sentence clinical coaching cue referencing specific AUs and avoiding forceful over-recruitment.',
     '- "synkinesisRisk": one of "low", "moderate", "high".',
@@ -293,10 +293,10 @@ export async function analyzeSessionWithGemini(input: AnalyzeSessionRequest): Pr
       }
     } catch (error) {
       if (i === 0 && isRateLimitError(error)) {
-        console.warn(`[symmetra-gemini] ${model} rate-limited (429), falling back to ${CLINICAL_FALLBACK_MODEL}`);
+        console.warn(`[cue-gemini] ${model} rate-limited (429), falling back to ${CLINICAL_FALLBACK_MODEL}`);
         continue;
       }
-      console.warn(`[symmetra-gemini] analyze-session error on ${model}:`, error);
+      console.warn(`[cue-gemini] analyze-session error on ${model}:`, error);
       if (i === 0) {
         continue;
       }
@@ -414,7 +414,7 @@ export async function generateDiaryReport(sessions: DiarySessionInput[]): Promis
   }));
 
   const prompt = [
-    "You are Symmetra's clinical facial rehabilitation analyst. Analyze this longitudinal FACS symmetry diary and produce a structured clinical progress report.",
+    "You are Cue's clinical facial rehabilitation analyst. Analyze this longitudinal FACS symmetry diary and produce a structured clinical progress report.",
     "Respond ONLY with a valid JSON object with exact keys:",
     '- "estimatedGrade": string (e.g., "House-Brackmann Grade II (Mild Dysfunction)")',
     '- "sunnybrookNote": string (concise Sunnybrook Facial Grading System aligned note referencing rest/voluntary symmetry and synkinesis)',
@@ -450,7 +450,7 @@ export async function generateDiaryReport(sessions: DiarySessionInput[]): Promis
       };
     }
   } catch (error) {
-    console.warn("[symmetra-gemini] managed agent diary-report fallback:", error);
+    console.warn("[cue-gemini] managed agent diary-report fallback:", error);
   }
 
   // 2. Fall back to gemini-4-hydrogen -> gemini-3.8-flash
@@ -480,10 +480,10 @@ export async function generateDiaryReport(sessions: DiarySessionInput[]): Promis
       }
     } catch (error) {
       if (i === 0 && isRateLimitError(error)) {
-        console.warn(`[symmetra-gemini] ${model} rate-limited (429), falling back to ${CLINICAL_FALLBACK_MODEL}`);
+        console.warn(`[cue-gemini] ${model} rate-limited (429), falling back to ${CLINICAL_FALLBACK_MODEL}`);
         continue;
       }
-      console.warn(`[symmetra-gemini] diary-report error on ${model}:`, error);
+      console.warn(`[cue-gemini] diary-report error on ${model}:`, error);
     }
   }
 

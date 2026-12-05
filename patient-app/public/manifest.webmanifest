@@ -1,6 +1,6 @@
 {
-  "name": "Symmetra Patient",
-  "short_name": "Symmetra",
+  "name": "Cue Patient",
+  "short_name": "Cue",
   "description": "Daily face symmetry progress tracking",
   "start_url": "/",
   "scope": "/",

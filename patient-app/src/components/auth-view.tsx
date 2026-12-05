@@ -34,7 +34,7 @@ export function AuthView({ onLocalMode }: { onLocalMode: () => void }) {
         <div className="app-mark">
           <ShieldCheck size={26} />
         </div>
-        <p className="eyebrow">Symmetra Patient</p>
+        <p className="eyebrow">Cue Patient</p>
         <h1>Daily face symmetry progress tracking</h1>
         <p className="soft-copy">Sign in to sync your daily log. This app records progress values, not a diagnosis.</p>
 

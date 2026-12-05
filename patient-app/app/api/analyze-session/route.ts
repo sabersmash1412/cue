@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { analyzeSessionWithGemini, type AnalyzeSessionRequest } from "@/src/lib/symmetra-gemini";
+import { analyzeSessionWithGemini, type AnalyzeSessionRequest } from "@/src/lib/cue-gemini";
 
 export async function POST(request: NextRequest) {
   try {

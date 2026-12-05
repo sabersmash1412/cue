@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { generateDiaryReport, type DiarySessionInput } from "@/src/lib/symmetra-gemini";
+import { generateDiaryReport, type DiarySessionInput } from "@/src/lib/cue-gemini";
 
 export async function POST(request: NextRequest) {
   try {

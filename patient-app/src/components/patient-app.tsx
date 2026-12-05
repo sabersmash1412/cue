@@ -199,7 +199,7 @@ export function PatientApp() {
               <ScanFace size={18} />
             </div>
             <div>
-              <p className="eyebrow">Symmetra</p>
+              <p className="eyebrow">Cue</p>
               <h1>Daily progress log</h1>
             </div>
           </div>
@@ -266,7 +266,7 @@ function ConsentView({ onAccept }: { onAccept: (videoEnabled: boolean) => void }
         <p className="eyebrow">Consent</p>
         <h1>Before your first check-in</h1>
         <p className="soft-copy">
-          Symmetra stores daily progress values and optional videos. These values are for tracking change over time and are not a diagnosis.
+          Cue stores daily progress values and optional videos. These values are for tracking change over time and are not a diagnosis.
         </p>
         <label className="toggle-row">
           <input checked={videoEnabled} type="checkbox" onChange={(event) => setVideoEnabled(event.target.checked)} />

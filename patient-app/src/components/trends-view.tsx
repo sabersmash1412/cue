@@ -188,7 +188,7 @@ export function TrendsView({ sessions }: { sessions: DailySession[] }) {
         <div className="action-row">
           <button
             className="button primary full"
-            disabled={isGenerating || sessions.length === 0}
+            disabled={isGenerating || activeSessions.length === 0}
             type="button"
             onClick={() => void generateReport()}
           >
@@ -197,8 +197,8 @@ export function TrendsView({ sessions }: { sessions: DailySession[] }) {
           </button>
         </div>
 
-        {sessions.length === 0 && (
-          <p className="helper-copy">Save at least one check-in to generate a clinician report.</p>
+        {activeSessions.length === 0 && (
+          <p className="helper-copy">Save a check-in or click Load 7-Day Demo Diary above to generate a clinician report.</p>
         )}
 
         {reportError && <p className="soft-copy">{reportError}</p>}
@@ -218,9 +218,30 @@ export function TrendsView({ sessions }: { sessions: DailySession[] }) {
               <span>AU trends</span>
               {Array.isArray(report.auTrends) ? (
                 <ul className="report-trend-list">
-                  {report.auTrends.map((item, idx) => (
-                    <li key={idx}>{typeof item === "string" ? item : JSON.stringify(item)}</li>
-                  ))}
+                  {report.auTrends.map((item, idx) => {
+                    if (typeof item === "string") {
+                      return <li key={idx}>{item}</li>;
+                    }
+                    const obj = item as {
+                      au?: string;
+                      label?: string;
+                      trend?: string;
+                      latestScore?: number;
+                      delta?: number;
+                    };
+                    const deltaStr =
+                      typeof obj.delta === "number"
+                        ? ` (${obj.delta >= 0 ? "+" : ""}${obj.delta}%)`
+                        : "";
+                    return (
+                      <li key={idx}>
+                        <strong>{obj.au || "FAU"}</strong>
+                        {obj.label ? ` (${obj.label})` : ""}: {obj.trend || "tracked"}
+                        {typeof obj.latestScore === "number" ? ` · ${obj.latestScore}%` : ""}
+                        {deltaStr}
+                      </li>
+                    );
+                  })}
                 </ul>
               ) : (
                 <p>{String(report.auTrends)}</p>

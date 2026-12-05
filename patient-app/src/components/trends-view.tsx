@@ -3,7 +3,7 @@
 import { ChartNoAxesColumnIncreasing, FileText, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { DailySession } from "@/src/lib/storage";
-import { FauMetric } from "@/src/lib/facs";
+import { ALGORITHM_VERSION, FauMetric } from "@/src/lib/facs";
 
 type ClinicianReport = {
   estimatedGrade: string;
@@ -14,8 +14,50 @@ type ClinicianReport = {
   generatedBy: string;
 };
 
+function buildDemoDiarySessions(): DailySession[] {
+  const days = [
+    { offsetDays: 6, overall: 52, brow: 46, lips: 58, nose: 55, smile: 49, note: "Day 1: Noticeable left brow & smile asymmetry, mild eye strain on wide smile." },
+    { offsetDays: 5, overall: 56, brow: 50, lips: 61, nose: 58, smile: 54, note: "Day 2: Started Mirror Therapy 2x/day; softer micro-smiles reduce eye twitch." },
+    { offsetDays: 4, overall: 61, brow: 55, lips: 66, nose: 62, smile: 60, note: "Day 3: Better lip seal during AU25; left cheek feels less tight after massage." },
+    { offsetDays: 3, overall: 65, brow: 60, lips: 70, nose: 66, smile: 64, note: "Day 4: Slow 20% brow lift holds steady for 3 seconds without synkinesis." },
+    { offsetDays: 2, overall: 70, brow: 65, lips: 74, nose: 71, smile: 70, note: "Day 5: Improved AU12 corner lift; minimal involuntary eyelid narrowing." },
+    { offsetDays: 1, overall: 74, brow: 70, lips: 78, nose: 75, smile: 73, note: "Day 6: Consistent symmetry across morning and evening mirror sessions." },
+    { offsetDays: 0, overall: 79, brow: 75, lips: 82, nose: 80, smile: 79, note: "Day 7: Strong recovery in AU1 & AU12; ready for gentle precision holds." }
+  ];
+
+  const now = Date.now();
+  return days
+    .map((d, idx) => {
+      const iso = new Date(now - d.offsetDays * 86400_000).toISOString();
+      const metrics: FauMetric[] = [
+        { id: "inner_brow_raiser", au: "AU1", label: "Inner brow", shortLabel: "Brow", balance: -((100 - d.brow) / 100) * 0.5, symmetryScore: d.brow, affectedSide: "left" },
+        { id: "lips_part", au: "AU25", label: "Lips part", shortLabel: "Lips", balance: -((100 - d.lips) / 100) * 5, symmetryScore: d.lips, affectedSide: "left" },
+        { id: "nose_wrinkler", au: "AU9", label: "Nose wrinkle", shortLabel: "Nose", balance: -((100 - d.nose) / 100) * 2, symmetryScore: d.nose, affectedSide: "left" },
+        { id: "lip_corner_puller", au: "AU12", label: "Smile balance", shortLabel: "Smile", balance: -((100 - d.smile) / 100) * 1, symmetryScore: d.smile, affectedSide: "left" }
+      ];
+      return {
+        id: `demo-day-${idx + 1}`,
+        userId: null,
+        dateKey: iso.slice(0, 10),
+        createdAt: iso,
+        durationMs: 25000,
+        overallSymmetryScore: d.overall,
+        qualityScore: 92,
+        videoBlobId: null,
+        videoPath: null,
+        algorithmVersion: ALGORITHM_VERSION,
+        notes: d.note,
+        metrics,
+        syncStatus: "local" as const
+      };
+    })
+    .reverse();
+}
+
 export function TrendsView({ sessions }: { sessions: DailySession[] }) {
-  const points = sessions.slice(0, 14).reverse();
+  const [useDemoDiary, setUseDemoDiary] = useState(false);
+  const activeSessions = useDemoDiary ? buildDemoDiarySessions() : sessions;
+  const points = activeSessions.slice(0, 14).reverse();
   const fauTrends = buildFauTrends(points);
   const [report, setReport] = useState<ClinicianReport | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -29,7 +71,7 @@ export function TrendsView({ sessions }: { sessions: DailySession[] }) {
       const response = await fetch("/api/diary-report", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessions })
+        body: JSON.stringify({ sessions: activeSessions })
       });
 
       if (!response.ok) {
@@ -52,6 +94,16 @@ export function TrendsView({ sessions }: { sessions: DailySession[] }) {
           <p className="eyebrow">Trends</p>
           <h1>Progress over time</h1>
         </div>
+        <button
+          className="button secondary compact"
+          type="button"
+          onClick={() => {
+            setUseDemoDiary((prev) => !prev);
+            setReport(null);
+          }}
+        >
+          {useDemoDiary ? "Use My Sessions" : "Load 7-Day Demo Diary"}
+        </button>
       </div>
 
       <section className="section-block">
@@ -68,7 +120,17 @@ export function TrendsView({ sessions }: { sessions: DailySession[] }) {
           <div className="empty-state polished">
             <ChartNoAxesColumnIncreasing size={24} />
             <strong>No trend yet</strong>
-            <span>Record a check-in and Symmetra will chart your scores over time.</span>
+            <span>Record a check-in or load a sample 7-day recovery diary to test the Managed Agent report.</span>
+            <button
+              className="button primary compact"
+              type="button"
+              onClick={() => {
+                setUseDemoDiary(true);
+                setReport(null);
+              }}
+            >
+              Load 7-Day Demo Diary
+            </button>
           </div>
         )}
       </section>

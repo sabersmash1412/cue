@@ -200,6 +200,10 @@ export function MirrorTherapyView() {
     }
   }, []);
 
+  useEffect(() => {
+    void startCamera();
+  }, [startCamera]);
+
   const drawMirrorLoop = useCallback(() => {
     const draw = () => {
       const video = videoRef.current;

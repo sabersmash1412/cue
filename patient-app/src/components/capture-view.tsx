@@ -137,6 +137,10 @@ export function CaptureView({ onCancel, onComplete }: { onCancel: () => void; on
     }
   }, []);
 
+  useEffect(() => {
+    void startCamera();
+  }, [startCamera]);
+
   const finishRecording = useCallback(async () => {
     if (recordingStartedAtRef.current === 0) {
       return;
